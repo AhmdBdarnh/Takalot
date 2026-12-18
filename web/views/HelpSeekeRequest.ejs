@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <title>Helpseeker - Requests</title>
+  <meta content="" name="description">
+  <meta content="" name="keywords">
+
+  <!-- Favicons -->
+  <link href="/img/favicon.png" rel="icon">
+  <link href="/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+
+  <link href="/vendor/simple-datatables/style.css" rel="stylesheet">
+
+<link href="/css/style.css" rel="stylesheet">
+<script defer src="/socket.io/socket.io.js"></script>
+<script defer src="/js/notifications.js"></script>
+</head>
+
+<body>
+
+  <header id="header" class="header fixed-top d-flex align-items-center">
+    <div class="d-flex align-items-center justify-content-between">
+      <a href="/home/helpseeker" class="logo d-flex align-items-center">
+        <img src="/img/logo2.png" alt="" alt="" width="45" height="100">
+        <span class="d-none d-lg-block">Takalot</span>
+      </a>
+      <i class="bi bi-list toggle-sidebar-btn"></i>
+    </div><!-- End Logo -->
+
+    <div class="search-bar">
+
+    </div><!-- End Search Bar -->
+
+    <nav class="header-nav ms-auto">
+      <ul class="d-flex align-items-center">
+
+        <li class="nav-item dropdown">
+
+          <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-bell"></i>
+            <span class="badge bg-primary badge-number"></span>
+          </a><!-- End Notification Icon -->
+
+          <ul id="notifications" class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
+
+          </ul><!-- End Notification Dropdown Items -->
+
+        </li><!-- End Notification Nav -->
+
+        <li class="nav-item dropdown pe-3">
+
+          <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+            <img src="/img/profile-img.jpg" alt="Profile" class="rounded-circle">
+            <span class="d-none d-md-block dropdown-toggle ps-2"></span>
+          </a><!-- End Profile Iamge Icon -->
+
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+
+            <li>
+              <a class="dropdown-item d-flex align-items-center" href="/home/Profile">
+                <i class="bi bi-person"></i>
+                <span>My Profile</span>
+              </a>
+            </li>
+            <li>
+              <form method="post" action="/logout"><button class="dropdown-item d-flex align-items-center">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+              </button></form>
+            </li>
+
+          </ul><!-- End Profile Dropdown Items -->
+        </li><!-- End Profile Nav -->
+
+      </ul>
+    </nav><!-- End Icons Navigation -->
+
+  </header><!-- End Header -->
+
+  <!-- ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+  <aside id="sidebar" class="sidebar">
+
+    <ul class="sidebar-nav" id="sidebar-nav">
+
+      <li class="nav-item">
+        <a class="nav-link " href="/home/helpseeker">
+          <i class="bi bi-grid"></i>
+          <span>Home Page</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link " href="/home/helpseeker/requests">
+          <i class="bi bi-menu-button-wide"></i>
+           <span>Request List</span>
+        </a>
+      </li>
+      <li class="nav-item">
+
+        <li class="nav-item">
+          <a class="nav-link " href="/home/request">
+            <i class="bi bi-journal-text"></i><span>
+             <span>Add Request</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link " href="/home/offers">
+              <i class="bi bi-menu-button-wide"></i>
+              <span>Offers List</span>
+          </a>
+          </li>
+          <li class="nav-item">
+
+      <li class="nav-heading">Pages</li>
+      <li class="nav-item">
+        <a class="nav-link collapsed" href="/home/Profile">
+          <i class="bi bi-person"></i>
+          <span>Profile</span>
+        </a>
+      </li>
+    </ul>
+
+  </aside><!-- End Sidebar-->
+
+  <main id="main" class="main" >
+
+    <div class="pagetitle">
+      <h1>Requests</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/home/helpseeker">Home</a></li>
+          <li class="breadcrumb-item active">Requests</li>
+        </ol>
+      </nav>
+    </div><!-- End Page Title -->
+
+    <% if (userData != null && requests != null) { %>
+
+    <section class="section request-grid">
+
+      <% if (requests.length === 0) { %>
+        <div class="empty-state">
+          <i class="bi bi-wrench-adjustable-circle" aria-hidden="true"></i>
+          <h2>No requests yet</h2>
+          <p>Create a request to connect with a technician.</p>
+          <a class="btn btn-primary" href="/home/request">Create request</a>
+        </div>
+      <% } %>
+
+      <% requests.forEach(request => { %>
+        <div class="request-card">
+          <!-- Request Card with photo, buttons, and details -->
+          <div class="card"  >
+            <div class="card-body">
+              <section class="request-section">
+                <h2>Request Details</h2>
+                <div class="request-details">
+                    <% if (request.image && request.image.image && request.image.contentType) { %>
+                      <img class="request-image" src="data:<%= request.image.contentType %>;base64,<%= request.image.image.toString('base64') %>" alt="Uploaded issue">
+                    <% } else { %>
+                      <div class="request-image image-placeholder"><i class="bi bi-image" aria-hidden="true"></i><span>No photo attached</span></div>
+                    <% } %>
+                    <% if (userData != null) { %>
+                        <div class="detail">Name: <%= userData.fullName %></div>
+                        <div class="detail">Phone Number: <%= userData.phoneNumber %></div>
+                    <% } %>
+
+                    <div class="detail"><%= request.details %></div>
+                    <div class="detail"><strong>Category:</strong> <%= request.category || 'Not categorized' %></div>
+                    <div class="detail"><strong>Status:</strong> <%= request.status || 'pending' %></div>
+                </div>
+
+              <% if(request.status==='pending'){ %><section style="display: flex;">
+                              <!-- update button -->
+                <form action="/request/update" method="post">
+                  <div class="action-buttons">
+                    <input type="text" name="requestID" value="<%= request._id %>" style="display: none;">
+                    <button class="btn-update">Update</button>
+                  </div>
+                </form>
+                              <!-- delete button -->
+
+                <form action="/request/delete" method="post">
+                  <div class="action-buttons">
+                    <input type="text" name="requestID" value="<%= request._id %>" style="display: none;">
+                    <button  class="btn-delete" >Delete</button>
+                   </div>
+                </form>
+                              <!-- END buttons -->
+              </section><% } %>
+
+            </section>
+            </div>
+          </div><!-- Request Card with photo, buttons, and details -->
+        </div>
+        <% }) %>
+    </section>
+    <% } %>
+
+  </main><!-- End #main -->
+
+  <!-- ======= Footer ======= -->
+  <footer id="footer" class="footer"></footer><!-- End Footer -->
+
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Vendor JS Files -->
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <script src="/vendor/simple-datatables/umd/simple-datatables.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="/js/main.js"></script>
+
+</body>
+
+</html>

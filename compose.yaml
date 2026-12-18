@@ -1,0 +1,58 @@
+services:
+  mongo:
+    image: mongo:8
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        openssl rand -base64 512 > /tmp/rs-key
+        chmod 400 /tmp/rs-key
+        chown mongodb:mongodb /tmp/rs-key
+        exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/rs-key --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: takalot
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
+    volumes:
+      - marketplace:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/user.js:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin
+          --eval 'try { rs.status() } catch(e) { rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]}) } quit(db.hello().isWritablePrimary && db.hello().setName==="rs0" ? 0 : 1)'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  classifier:
+    build: ./classifier
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 15
+      start_period: 45s
+  web:
+    build: ./web
+    environment:
+      PORT: 8000
+      MONGO_URI: mongodb://marketplace:${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}@mongo:27017/takalot?authSource=takalot&replicaSet=rs0
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      PYTHON_API_URL: http://classifier:5000/predict
+      APP_ORIGIN: http://localhost:8000
+      SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
+      SENDGRID_FROM_EMAIL: ${SENDGRID_FROM_EMAIL:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      classifier:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+volumes:
+  marketplace:

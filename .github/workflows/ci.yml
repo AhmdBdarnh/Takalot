@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            e2e/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test and audit Node packages
+        run: |
+          npm ci --prefix web
+          npm test --prefix web
+          npm audit --prefix web
+          npm ci --prefix e2e
+          npm audit --prefix e2e
+          e2e/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Start isolated stack
+        run: |
+          for key in MONGO_ROOT_PASSWORD MONGO_PASSWORD SESSION_SECRET; do
+            echo "$key=$(openssl rand -hex 32)" >> .env
+          done
+          docker compose up -d --build --wait --wait-timeout 240
+      - name: Check classifier and audit installed Python dependencies
+        run: |
+          docker compose exec -T classifier python -m unittest tests -v
+          docker compose exec -T classifier pip check
+          docker compose exec -T classifier pip freeze > "$RUNNER_TEMP/packages.txt"
+          python -m pip install pip-audit
+          pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/packages.txt"
+      - name: Browser workflow
+        run: node e2e/workflow.cjs
+      - if: always()
+        run: docker compose down --volumes
