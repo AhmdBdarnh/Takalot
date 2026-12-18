@@ -137,6 +137,14 @@ To use installed Chrome instead of downloading Chromium, set `$env:CHROME_CHANNE
 
 Express uses salted scrypt hashes, MongoDB-backed sessions, HTTP-only SameSite cookies, session rotation, and POST logout. State-changing requests require a matching Origin header. Socket.IO derives room membership from the authenticated session. The browser receives a nonce-based script policy. Customer uploads are limited to 5 MiB and 12 million pixels. The request handler decodes and re-encodes stored images as JPEG. The classifier accepts JPEG, PNG and WebP. Images and contact information may be visible to matched technicians. Use synthetic data only for demos.
 
+## Contributors
+
+The original Takalot academic project team included the following members.
+
+- Ahmad Badarne
+- Ibraheem Aboraya
+- Ameen Masharqa
+
 ## Original project
 
 This repository combines the original team project and its image-processing service:
@@ -153,4 +161,4 @@ GitHub records [Ahmad Badarne (@AhmdBdarnh)](https://github.com/AhmdBdarnh) as t
 | Express application | [Deployment preparation](https://github.com/AhmdBdarnh/Takalot-Project-LastVersion/commit/5f76f5ff996f3ddb1b39cff541c4b53b747733a6) and [homepage routing](https://github.com/AhmdBdarnh/Takalot-Project-LastVersion/commit/15c97fcb713023b4b8336d7d69edfbc1aad985c9) |
 | Image classifier | [Initial image processing project](https://github.com/AhmdBdarnh/Takalot-Project-Image-Processing/commit/898f5f297ef230fd1868b512ce42a1451703f247) |
 
-The Git history does not establish a complete academic team roster. The original [web package manifest](https://github.com/AhmdBdarnh/Takalot-Project-LastVersion/blob/15c97fcb713023b4b8336d7d69edfbc1aad985c9/package.json) declares ISC. Neither repository has a top-level license file, and the classifier and model have no verified redistribution grant. The UI uses [NiceAdmin by BootstrapMade](https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/). Review [BootstrapMade?s terms](https://bootstrapmade.com/license/) for restrictions on redistribution. Retain all original credits. Confirm rights for the code, model, template and images before redistribution. This repository grants no additional license.
+The original [web package manifest](https://github.com/AhmdBdarnh/Takalot-Project-LastVersion/blob/15c97fcb713023b4b8336d7d69edfbc1aad985c9/package.json) declares ISC. Neither repository has a top-level license file, and the classifier and model have no verified redistribution grant. The UI uses [NiceAdmin by BootstrapMade](https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/). Review [BootstrapMade?s terms](https://bootstrapmade.com/license/) for restrictions on redistribution. Retain all original credits. Confirm rights for the code, model, template and images before redistribution. This repository grants no additional license.
