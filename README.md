@@ -1,5 +1,7 @@
 # Takalot
 
+![Takalot – Maintenance Service Marketplace (illustrative cover)](docs/takalot-banner.png)
+
 **A maintenance marketplace where customers describe a repair, compare bids and choose a technician.**
 
 [Architecture](#system-architecture) · [Screenshots](#application-screenshots) · [Run locally](#installation-and-usage) · [GitHub Actions](https://github.com/AhmdBdarnh/Takalot/actions/workflows/ci.yml)
